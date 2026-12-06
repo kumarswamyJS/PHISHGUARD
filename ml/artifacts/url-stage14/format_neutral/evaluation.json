@@ -1,0 +1,172 @@
+{
+  "variant": "format_neutral",
+  "feature_schema": {
+    "name": "url_features_v3",
+    "features": [
+      "url_length",
+      "hostname_length",
+      "hostname_label_count",
+      "subdomain_count_approx",
+      "dot_count_host",
+      "hyphen_count_host",
+      "digit_count_host",
+      "special_char_count_url",
+      "has_ip_literal",
+      "percent_escape_count",
+      "malformed_percent_escape_count",
+      "query_present",
+      "query_length",
+      "query_parameter_count",
+      "fragment_present",
+      "userinfo_present",
+      "explicit_port_present",
+      "nondefault_port_present",
+      "idn_or_punycode_present",
+      "shortener_host_flag"
+    ]
+  },
+  "dataset_sha256": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6",
+  "seed": 42,
+  "split_counts": {
+    "train": 151155,
+    "validation": 37337,
+    "test": 46878
+  },
+  "model": {
+    "library": "xgboost",
+    "version": "3.4.1",
+    "n_estimators": 400,
+    "max_depth": 6
+  },
+  "threshold_selection": {
+    "selection_data": "validation only",
+    "target_max_false_positive_rate": 0.005,
+    "observed_validation_false_positive_rate": 0.004997223764575236,
+    "observed_validation_phishing_recall": 0.9344356120826709,
+    "selected_threshold": 0.6997352242469788,
+    "probability_calibrated": false
+  },
+  "validation_at_0_5": {
+    "threshold": 0.5,
+    "probability_calibrated": false,
+    "accuracy": 0.9716634973350832,
+    "precision_phishing": 0.9842192142621328,
+    "recall_phishing": 0.9479173290937997,
+    "f1_phishing": 0.9657272432782636,
+    "roc_auc": 0.9885444184426776,
+    "pr_auc_average_precision": 0.989611277785285,
+    "false_positive_rate": 0.011058671108643347,
+    "false_negative_rate": 0.05208267090620032,
+    "confusion_matrix_labels": [
+      "legitimate",
+      "phishing"
+    ],
+    "confusion_matrix": [
+      [
+        21373,
+        239
+      ],
+      [
+        819,
+        14906
+      ]
+    ],
+    "support": {
+      "legitimate": 21612,
+      "phishing": 15725
+    }
+  },
+  "validation_at_selected_threshold": {
+    "threshold": 0.6997352242469788,
+    "probability_calibrated": false,
+    "accuracy": 0.9694940675469373,
+    "precision_phishing": 0.9927036886907175,
+    "recall_phishing": 0.9344356120826709,
+    "f1_phishing": 0.9626887673207325,
+    "roc_auc": 0.9885444184426776,
+    "pr_auc_average_precision": 0.989611277785285,
+    "false_positive_rate": 0.004997223764575236,
+    "false_negative_rate": 0.06556438791732909,
+    "confusion_matrix_labels": [
+      "legitimate",
+      "phishing"
+    ],
+    "confusion_matrix": [
+      [
+        21504,
+        108
+      ],
+      [
+        1031,
+        14694
+      ]
+    ],
+    "support": {
+      "legitimate": 21612,
+      "phishing": 15725
+    }
+  },
+  "test_at_0_5": {
+    "threshold": 0.5,
+    "probability_calibrated": false,
+    "accuracy": 0.9721404496778873,
+    "precision_phishing": 0.98380355276907,
+    "recall_phishing": 0.9497629375567437,
+    "f1_phishing": 0.9664836010881281,
+    "roc_auc": 0.9895197023061155,
+    "pr_auc_average_precision": 0.9904289702500026,
+    "false_positive_rate": 0.011459411503770516,
+    "false_negative_rate": 0.05023706244325633,
+    "confusion_matrix_labels": [
+      "legitimate",
+      "phishing"
+    ],
+    "confusion_matrix": [
+      [
+        26742,
+        310
+      ],
+      [
+        996,
+        18830
+      ]
+    ],
+    "support": {
+      "legitimate": 27052,
+      "phishing": 19826
+    }
+  },
+  "test_at_selected_threshold": {
+    "threshold": 0.6997352242469788,
+    "probability_calibrated": false,
+    "accuracy": 0.9708178676564699,
+    "precision_phishing": 0.993160200919098,
+    "recall_phishing": 0.9374558660345002,
+    "f1_phishing": 0.9645044110015568,
+    "roc_auc": 0.9895197023061155,
+    "pr_auc_average_precision": 0.9904289702500026,
+    "false_positive_rate": 0.004731627975750406,
+    "false_negative_rate": 0.06254413396549985,
+    "confusion_matrix_labels": [
+      "legitimate",
+      "phishing"
+    ],
+    "confusion_matrix": [
+      [
+        26924,
+        128
+      ],
+      [
+        1240,
+        18586
+      ]
+    ],
+    "support": {
+      "legitimate": 27052,
+      "phishing": 19826
+    }
+  },
+  "model_sha256": "ce0411e8942f0ac17bd3b73ed76bbd361956f8b11499c3ccaadfbc5cc7d0bbec",
+  "created_at_utc": "2026-12-06T16:05:58.326271+00:00",
+  "selection_rule": "Candidate ranking uses validation phishing recall under validation FPR <=0.5%; test scores are not used to select the winner."
+}

@@ -1,0 +1,13 @@
+{
+  "model_version": "url-stage14-path_neutral",
+  "threshold": 0.6874812841415405,
+  "probability_calibrated": false,
+  "selection": {
+    "selection_data": "validation only",
+    "target_max_false_positive_rate": 0.005,
+    "observed_validation_false_positive_rate": 0.004765870812511568,
+    "observed_validation_phishing_recall": 0.9385691573926868,
+    "selected_threshold": 0.6874812841415405,
+    "probability_calibrated": false
+  }
+}

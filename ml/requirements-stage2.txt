@@ -1,0 +1,17 @@
+# Python 3.11 or 3.12 recommended for the CPU development environment.
+numpy>=1.26,<3
+pandas>=2.2,<3
+scikit-learn>=1.5,<2
+xgboost>=2.1,<4
+shap>=0.46,<1
+joblib>=1.4,<2
+Pillow>=10,<13
+
+# Message classifier runtime. Model weights are fetched from the public Hub on first use.
+transformers>=4.48,<6
+torch>=2.5,<3
+
+# Screenshot OCR runtime. Select/install the matching CPU build for the deployment OS
+# using the official PaddlePaddle install guide before enabling this dependency.
+# paddleocr>=3.2,<4
+# paddlepaddle>=3,<4

@@ -1,0 +1,129 @@
+{
+  "created_at_utc": "2026-12-06T15:46:02.347560+00:00",
+  "evaluation_type": "one-time, cross-dataset evaluation; no fitting or threshold selection performed",
+  "dataset": {
+    "name": "LegitPhish Dataset, Mendeley Data version 2",
+    "doi": "10.17632/hx4m73v2sf.2",
+    "source": "https://data.mendeley.com/datasets/hx4m73v2sf/2",
+    "file_source": "https://data.mendeley.com/public-files/datasets/hx4m73v2sf/files/0ed51e4d-d160-4047-b650-3f0801eea4aa/file_downloaded",
+    "retrieved_date": "2026-12-06",
+    "license": "CC BY 4.0",
+    "file_sha256": "8685e7901c3b4e73eb43c106cb166cc932dd14f76960a032c713c2c32f09dbcd",
+    "expected_repository_sha256": "8685e7901c3b4e73eb43c106cb166cc932dd14f76960a032c713c2c32f09dbcd",
+    "label_mapping": "ClassLabel 0=phishing, 1=legitimate; normalized to phishing=1",
+    "provenance_note": "Dataset authors report phishing URLs sourced from URLhaus and other repositories and legitimate URLs from sources such as Wikipedia and Stack Overflow. Labels and coverage are accepted as supplied; they are not independently re-adjudicated here.",
+    "counts": {
+      "data_rows": 101219,
+      "missing_or_unknown_label": 1,
+      "invalid_url": 1301,
+      "training_hostname_overlap": 37237,
+      "duplicate_url_rows": 312,
+      "conflicting_label_hosts": 1,
+      "rows_by_source_label": {
+        "phishing_0": 63678,
+        "legitimate_1": 37540
+      },
+      "training_overlap_by_source_label": {
+        "phishing_0": 120,
+        "legitimate_1": 37117
+      },
+      "invalid_url_by_source_label": {
+        "phishing_0": 1301,
+        "legitimate_1": 0
+      },
+      "retained_unique_nontraining_hosts": 26197,
+      "retained_phishing_hosts": 26055,
+      "retained_legitimate_hosts": 142
+    }
+  },
+  "overlap_policy": "Remove evaluation hostnames found anywhere in the PhiUSIIL training source after stripping a leading www.; collapse to one deterministic URL per remaining normalized hostname; remove hosts with conflicting labels. This is still not full registrable-domain grouping.",
+  "models": {
+    "v1": {
+      "version": "url-xgb-v1",
+      "schema": "url_features_v1",
+      "threshold": 0.5,
+      "model_sha256": "5b816a50d69a5a406c7feb03dc0fa943f80141077a0e62b31c162c13f991ad20",
+      "metrics": {
+        "threshold": 0.5,
+        "probability_calibrated": false,
+        "accuracy": 0.9945795320074817,
+        "balanced_accuracy": 0.5,
+        "macro_f1": 0.49864120033682924,
+        "precision_phishing": 0.9945795320074817,
+        "recall_phishing": 1.0,
+        "f1_phishing": 0.9972824006736585,
+        "recall_legitimate_specificity": 0.0,
+        "f1_legitimate": 0.0,
+        "roc_auc": 0.28988069657631066,
+        "pr_auc_average_precision": 0.9866432628245035,
+        "false_positive_rate": 1.0,
+        "false_negative_rate": 0.0,
+        "confusion_matrix_labels": [
+          "legitimate",
+          "phishing"
+        ],
+        "confusion_matrix": [
+          [
+            0,
+            142
+          ],
+          [
+            0,
+            26055
+          ]
+        ],
+        "support": {
+          "legitimate": 142,
+          "phishing": 26055
+        }
+      }
+    },
+    "v2": {
+      "version": "url-xgb-v2",
+      "schema": "url_features_v2",
+      "threshold": 0.6424977779388428,
+      "model_sha256": "328b33e6cdeb11509b4496b0c6f6e1be9972cccb472804e0b6b32f4689206dac",
+      "metrics": {
+        "threshold": 0.6424977779388428,
+        "probability_calibrated": false,
+        "accuracy": 0.9946177043172882,
+        "balanced_accuracy": 0.6050772877526143,
+        "macro_f1": 0.6479029754947981,
+        "precision_phishing": 0.9957150508837708,
+        "recall_phishing": 0.9988869698714258,
+        "f1_phishing": 0.9972984883030291,
+        "recall_legitimate_specificity": 0.2112676056338028,
+        "f1_legitimate": 0.29850746268656714,
+        "roc_auc": 0.7151724007449031,
+        "pr_auc_average_precision": 0.9977930568943757,
+        "false_positive_rate": 0.7887323943661971,
+        "false_negative_rate": 0.00111303012857417,
+        "confusion_matrix_labels": [
+          "legitimate",
+          "phishing"
+        ],
+        "confusion_matrix": [
+          [
+            30,
+            112
+          ],
+          [
+            29,
+            26026
+          ]
+        ],
+        "support": {
+          "legitimate": 142,
+          "phishing": 26055
+        }
+      }
+    }
+  },
+  "limitations": [
+    "The model thresholds were frozen before this dataset was scored.",
+    "This is a cross-dataset test, not a temporal live-web test; dataset publication is 2025.",
+    "Exact hostname exclusion does not eliminate registrable-domain, organization, or campaign overlap.",
+    "The dataset label row count differs from its description by one: the CSV includes one blank ClassLabel row, which was excluded and counted.",
+    "No URL is resolved, opened, or fetched; URL strings are treated as inert data."
+  ]
+}

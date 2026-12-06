@@ -1,0 +1,224 @@
+{
+  "created_at_utc": "2026-12-06T15:56:49.315295+00:00",
+  "evaluation_type": "one-time cross-dataset comparison; frozen models and thresholds; no tuning",
+  "urlphish": {
+    "name": "URL-Phish, Mendeley Data version 2",
+    "source": "https://data.mendeley.com/datasets/65z9twcx3r/2",
+    "file_source": "https://data.mendeley.com/public-files/datasets/65z9twcx3r/files/0e9c55e4-9adb-43f5-8403-1bbd143ebdb6/file_downloaded",
+    "doi": "10.17632/65z9twcx3r.2",
+    "published": "2026-03-09",
+    "license": "CC BY 4.0",
+    "sha256": "d68b3cd0648dcf9c775347416ad1a8995e8a025921fbe3871ca6158d4db3c3a1",
+    "label_mapping": "0=benign, 1=phishing",
+    "author_reported_collection": "100,000 benign URLs from ROR/educational/government/top-ranked sources; 16,600 phishing URLs from PhishTank between 2024-11 and 2025-09.",
+    "counts": {
+      "data_rows": 116600,
+      "invalid_label": 0,
+      "invalid_url": 1,
+      "training_host_overlap": 12569,
+      "duplicate_url_rows": 1052,
+      "conflicting_label_hosts": 3,
+      "rows_by_label": {
+        "benign_0": 100000,
+        "phishing_1": 16600
+      },
+      "training_overlap_by_label": {
+        "benign_0": 8609,
+        "phishing_1": 3960
+      },
+      "invalid_url_by_label": {
+        "benign_0": 0,
+        "phishing_1": 1
+      },
+      "retained_unique_nontraining_hosts": 96116,
+      "retained_benign_hosts": 85698,
+      "retained_phishing_hosts": 10418
+    }
+  },
+  "majestic": {
+    "source": "https://downloads.majestic.com/majestic_million.csv",
+    "retrieved_date": "2026-12-06",
+    "license": "CC BY 3.0",
+    "sha256": "7af03259ce0845545cdfad683ab3ed3e6952b05c3f553c17fed25b19717c0d98",
+    "author_reported_collection": "Top million domains ranked by referring subnets.",
+    "counts": {
+      "rows": 1000000,
+      "invalid_domain": 0,
+      "training_host_overlap": 56679,
+      "known_phishing_host_overlap": 85,
+      "duplicate_host": 190,
+      "retained_unique_weak_proxy_hosts": 943046
+    }
+  },
+  "fresh_feed_check": {
+    "phishtank_retrieved_file_sha256": "067ac92bc3d8d520a7883e088bd3462ff3327c4824f1e0d964f8d05f21512aa6",
+    "matches_stage10_snapshot": true,
+    "note": "This retrieval was not treated as fresh positives when its hash matched the Stage 10 file; positive labels come from the versioned URL-Phish dataset."
+  },
+  "overlap_policy": "For training exclusion and evaluation grouping, remove a leading www. from the exact hostname; exclude all host groups present in PhiUSIIL training; keep one deterministic row per remaining normalized host; exclude conflicting-label hosts. This does not implement full registrable-domain grouping.",
+  "balanced_subset_policy": "For equal-class metrics only, retain every phishing host and draw an equal-size benign host sample with NumPy seed 42. Full-cohort metrics are also reported.",
+  "models": {
+    "v1": {
+      "version": "url-xgb-v1",
+      "schema": "url_features_v1",
+      "threshold": 0.5,
+      "sha256": "5b816a50d69a5a406c7feb03dc0fa943f80141077a0e62b31c162c13f991ad20",
+      "urlphish_full_host_disjoint_metrics": {
+        "threshold": 0.5,
+        "probability_calibrated": false,
+        "accuracy": 0.16558117274959425,
+        "balanced_accuracy": 0.5235978846027459,
+        "macro_f1": 0.16373259178540753,
+        "precision_phishing": 0.11324916589999667,
+        "recall_phishing": 0.9807064695718948,
+        "specificity_legitimate": 0.06648929963359705,
+        "roc_auc": 0.5691971543864468,
+        "pr_auc_average_precision": 0.23608887241209126,
+        "false_positive_rate": 0.9335107003664029,
+        "false_negative_rate": 0.019293530428105204,
+        "confusion_matrix_labels": [
+          "benign",
+          "phishing"
+        ],
+        "confusion_matrix": [
+          [
+            5698,
+            80000
+          ],
+          [
+            201,
+            10217
+          ]
+        ],
+        "support": {
+          "benign": 85698,
+          "phishing": 10418
+        }
+      },
+      "urlphish_balanced_seed42_metrics": {
+        "threshold": 0.5,
+        "probability_calibrated": false,
+        "accuracy": 0.525052793242465,
+        "balanced_accuracy": 0.5250527932424649,
+        "macro_f1": 0.40060656472449097,
+        "precision_phishing": 0.5131076737645641,
+        "recall_phishing": 0.9807064695718948,
+        "specificity_legitimate": 0.06939911691303513,
+        "roc_auc": 0.5684069551786947,
+        "pr_auc_average_precision": 0.6373804513824073,
+        "false_positive_rate": 0.9306008830869649,
+        "false_negative_rate": 0.019293530428105204,
+        "confusion_matrix_labels": [
+          "benign",
+          "phishing"
+        ],
+        "confusion_matrix": [
+          [
+            723,
+            9695
+          ],
+          [
+            201,
+            10217
+          ]
+        ],
+        "support": {
+          "benign": 10418,
+          "phishing": 10418
+        }
+      },
+      "majestic_weak_benign_proxy": {
+        "note": "Popularity is only a weak benign proxy and not verified ground truth.",
+        "rows": 943046,
+        "predicted_phishing_count": 847179,
+        "predicted_phishing_rate": 0.8983432409447684,
+        "median_uncalibrated_score": 0.9963526725769043
+      }
+    },
+    "v2": {
+      "version": "url-xgb-v2",
+      "schema": "url_features_v2",
+      "threshold": 0.6424977779388428,
+      "sha256": "328b33e6cdeb11509b4496b0c6f6e1be9972cccb472804e0b6b32f4689206dac",
+      "urlphish_full_host_disjoint_metrics": {
+        "threshold": 0.6424977779388428,
+        "probability_calibrated": false,
+        "accuracy": 0.3303508260851471,
+        "balanced_accuracy": 0.5290652270709447,
+        "macro_f1": 0.31260810917984605,
+        "precision_phishing": 0.1160754953313596,
+        "recall_phishing": 0.7827798041850643,
+        "specificity_legitimate": 0.2753506499568251,
+        "roc_auc": 0.5488700899340966,
+        "pr_auc_average_precision": 0.27144954492536194,
+        "false_positive_rate": 0.7246493500431749,
+        "false_negative_rate": 0.21722019581493568,
+        "confusion_matrix_labels": [
+          "benign",
+          "phishing"
+        ],
+        "confusion_matrix": [
+          [
+            23597,
+            62101
+          ],
+          [
+            2263,
+            8155
+          ]
+        ],
+        "support": {
+          "benign": 85698,
+          "phishing": 10418
+        }
+      },
+      "urlphish_balanced_seed42_metrics": {
+        "threshold": 0.6424977779388428,
+        "probability_calibrated": false,
+        "accuracy": 0.5306200806296794,
+        "balanced_accuracy": 0.5306200806296795,
+        "macro_f1": 0.49874822395094853,
+        "precision_phishing": 0.5203547728432873,
+        "recall_phishing": 0.7827798041850643,
+        "specificity_legitimate": 0.2784603570742945,
+        "roc_auc": 0.5506815496209305,
+        "pr_auc_average_precision": 0.6397424490127275,
+        "false_positive_rate": 0.7215396429257055,
+        "false_negative_rate": 0.21722019581493568,
+        "confusion_matrix_labels": [
+          "benign",
+          "phishing"
+        ],
+        "confusion_matrix": [
+          [
+            2901,
+            7517
+          ],
+          [
+            2263,
+            8155
+          ]
+        ],
+        "support": {
+          "benign": 10418,
+          "phishing": 10418
+        }
+      },
+      "majestic_weak_benign_proxy": {
+        "note": "Popularity is only a weak benign proxy and not verified ground truth.",
+        "rows": 943046,
+        "predicted_phishing_count": 10986,
+        "predicted_phishing_rate": 0.011649484754720342,
+        "median_uncalibrated_score": 0.01657743752002716
+      }
+    }
+  },
+  "limitations": [
+    "URL-Phish includes PhishTank-derived positives and is a dated cross-dataset cohort, not a live temporal sample.",
+    "Dataset source labels are used as supplied and are not independently re-adjudicated.",
+    "Majestic rankings do not prove a hostname is safe; those outcomes are reported only as a weak proxy rate.",
+    "The strict host-disjoint sample may have fewer than the source counts after overlap removal.",
+    "Exact normalized-host exclusion does not guarantee registrable-domain, organization, or campaign disjointness.",
+    "All URLs are inert strings; none are resolved, visited, or fetched."
+  ]
+}

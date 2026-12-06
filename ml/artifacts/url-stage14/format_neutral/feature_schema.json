@@ -1,0 +1,25 @@
+{
+  "name": "url_features_v3",
+  "features": [
+    "url_length",
+    "hostname_length",
+    "hostname_label_count",
+    "subdomain_count_approx",
+    "dot_count_host",
+    "hyphen_count_host",
+    "digit_count_host",
+    "special_char_count_url",
+    "has_ip_literal",
+    "percent_escape_count",
+    "malformed_percent_escape_count",
+    "query_present",
+    "query_length",
+    "query_parameter_count",
+    "fragment_present",
+    "userinfo_present",
+    "explicit_port_present",
+    "nondefault_port_present",
+    "idn_or_punycode_present",
+    "shortener_host_flag"
+  ]
+}

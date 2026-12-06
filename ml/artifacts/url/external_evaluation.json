@@ -1,0 +1,206 @@
+{
+  "created_at_utc": "2026-12-06T12:42:47.817419+00:00",
+  "model": {
+    "version": "url-xgb-v1",
+    "path": "ml\\artifacts\\url\\url_xgb.json",
+    "sha256": "5b816a50d69a5a406c7feb03dc0fa943f80141077a0e62b31c162c13f991ad20",
+    "threshold": 0.5,
+    "probability_calibrated": false
+  },
+  "training_overlap_policy": "Exclude exact lowercased hostnames present in the full PhiUSIIL source; also exclude hostnames shared by the two current snapshots.",
+  "sources": {
+    "phishtank": {
+      "url": "https://data.phishtank.com/data/online-valid.csv.bz2",
+      "retrieved_date": "2026-12-06",
+      "file_sha256": "067ac92bc3d8d520a7883e088bd3462ff3327c4824f1e0d964f8d05f21512aa6",
+      "license_or_terms": "Public feed; follow PhishTank terms and attribution. Verified and online fields required.",
+      "counts": {
+        "rows": 42126,
+        "invalid": 5,
+        "duplicate_host_or_url": 8372,
+        "training_hostname_overlap": 19931,
+        "retained_unique_hosts": 13818
+      },
+      "score_profile": {
+        "count": 13818,
+        "min": 0.0007667533936910331,
+        "p10": 0.9998218417167664,
+        "median": 0.9999527931213379,
+        "p90": 0.9999934434890747,
+        "max": 0.9999980926513672,
+        "phishing_rate_at_diagnostic_thresholds": {
+          "0.5": 0.9764075843103198,
+          "0.9": 0.9666377189173542,
+          "0.99": 0.9562165291648574,
+          "0.999": 0.9420321320017369
+        }
+      },
+      "metrics": {
+        "threshold": 0.5,
+        "probability_calibrated": false,
+        "accuracy": 0.9764075843103198,
+        "precision_phishing": 1.0,
+        "recall_phishing": 0.9764075843103198,
+        "f1_phishing": 0.9880629805931893,
+        "roc_auc": null,
+        "pr_auc_average_precision": null,
+        "false_positive_rate": null,
+        "false_negative_rate": 0.023592415689680128,
+        "confusion_matrix_labels": [
+          "weak_legitimate_proxy",
+          "verified_phishing"
+        ],
+        "confusion_matrix": [
+          [
+            0,
+            0
+          ],
+          [
+            326,
+            13492
+          ]
+        ],
+        "support": {
+          "weak_legitimate_proxy": 0,
+          "verified_phishing": 13818
+        }
+      }
+    },
+    "tranco": {
+      "url": "https://tranco-list.eu/download/Y82ZG/100000",
+      "retrieved_date": "2026-12-06",
+      "list_id": "Y82ZG",
+      "file_sha256": "5a8b50207fea0e8ce93ccae781023b2383840139add71f11898de89167cd49ed",
+      "license_or_terms": "Tranco aggregate list; upstream providers have varying license/terms.",
+      "counts": {
+        "rows": 100000,
+        "invalid": 0,
+        "training_hostname_overlap": 80,
+        "phishing_host_overlap": 70,
+        "duplicate_host": 0,
+        "retained_unique_hosts": 99850
+      },
+      "input_representation": "https:// followed by the listed domain, without a fabricated path; Tranco supplies domains only.",
+      "label_note": "Weak legitimate proxy only; popularity is not proof of benign status.",
+      "score_profile": {
+        "count": 99850,
+        "min": 0.0003285470011178404,
+        "p10": 0.9166203737258911,
+        "median": 0.9963526725769043,
+        "p90": 0.9972168207168579,
+        "max": 0.999510645866394,
+        "phishing_rate_at_diagnostic_thresholds": {
+          "0.5": 0.904626940410616,
+          "0.9": 0.9042363545317977,
+          "0.99": 0.8374461692538808,
+          "0.999": 6.009013520280421e-05
+        }
+      },
+      "metrics": {
+        "threshold": 0.5,
+        "probability_calibrated": false,
+        "accuracy": 0.09537305958938408,
+        "precision_phishing": 0.0,
+        "recall_phishing": 0.0,
+        "f1_phishing": 0.0,
+        "roc_auc": null,
+        "pr_auc_average_precision": null,
+        "false_positive_rate": 0.904626940410616,
+        "false_negative_rate": null,
+        "confusion_matrix_labels": [
+          "weak_legitimate_proxy",
+          "verified_phishing"
+        ],
+        "confusion_matrix": [
+          [
+            9523,
+            90327
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "support": {
+          "weak_legitimate_proxy": 99850,
+          "verified_phishing": 0
+        }
+      },
+      "trailing_slash_diagnostic": {
+        "note": "Same hostnames scored after appending '/'; this isolates a path representation effect, not a separate labeled test.",
+        "predicted_phishing_count": 99850,
+        "predicted_phishing_rate": 1.0,
+        "median_score_without_slash": 0.9963526725769043,
+        "median_score_with_slash": 0.9999589920043945
+      }
+    }
+  },
+  "combined_proxy_challenge_set": {
+    "label_note": "Diagnostic combined snapshot only. The Tranco class is weakly labeled; do not interpret aggregate precision/accuracy as real-world performance.",
+    "metrics": {
+      "threshold": 0.5,
+      "probability_calibrated": false,
+      "accuracy": 0.20247563078438963,
+      "precision_phishing": 0.12995694429728663,
+      "recall_phishing": 0.9764075843103198,
+      "f1_phishing": 0.22938361229885154,
+      "roc_auc": 0.9541710593825317,
+      "pr_auc_average_precision": 0.9524831988838621,
+      "false_positive_rate": 0.904626940410616,
+      "false_negative_rate": 0.023592415689680128,
+      "confusion_matrix_labels": [
+        "weak_legitimate_proxy",
+        "verified_phishing"
+      ],
+      "confusion_matrix": [
+        [
+          9523,
+          90327
+        ],
+        [
+          326,
+          13492
+        ]
+      ],
+      "support": {
+        "weak_legitimate_proxy": 99850,
+        "verified_phishing": 13818
+      }
+    }
+  },
+  "reserved_domain_probes_not_in_metrics": [
+    {
+      "url": "https://example.com/",
+      "phishing_score_uncalibrated": 0.9999630451202393,
+      "classification_at_0_5": "potentially_phishing"
+    },
+    {
+      "url": "https://example.com/login",
+      "phishing_score_uncalibrated": 0.9999562501907349,
+      "classification_at_0_5": "potentially_phishing"
+    },
+    {
+      "url": "https://example.org/login",
+      "phishing_score_uncalibrated": 0.9999562501907349,
+      "classification_at_0_5": "potentially_phishing"
+    },
+    {
+      "url": "https://example.net/account/verify",
+      "phishing_score_uncalibrated": 0.9999735355377197,
+      "classification_at_0_5": "potentially_phishing"
+    },
+    {
+      "url": "https://iana.org/domains/reserved",
+      "phishing_score_uncalibrated": 0.9999650716781616,
+      "classification_at_0_5": "potentially_phishing"
+    }
+  ],
+  "limitations": [
+    "One-time public snapshots; no historical trend or repeatability guarantee beyond saved hashes.",
+    "PhishTank includes reported, verified, online phishing pages, not all phishing URLs; results are not recall over the web.",
+    "Tranco popularity is only a weak benign proxy and may contain malicious or compromised domains.",
+    "Exact host exclusion reduces but does not eliminate related-domain or infrastructure leakage.",
+    "Scores remain uncalibrated; no threshold or model tuning was performed on these snapshots.",
+    "URL strings are treated as inert data and are never fetched or resolved."
+  ]
+}

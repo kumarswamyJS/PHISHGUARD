@@ -1,0 +1,45 @@
+{
+  "warning": "Actual held-out feature vector; source URL intentionally omitted.",
+  "top_contributions": [
+    [
+      "uses_https",
+      -1.4040521383285522
+    ],
+    [
+      "special_char_count_url",
+      -1.0779049396514893
+    ],
+    [
+      "url_length",
+      -0.768307626247406
+    ],
+    [
+      "hostname_label_count",
+      -0.23112431168556213
+    ],
+    [
+      "digit_count_host",
+      -0.19855090975761414
+    ],
+    [
+      "path_length",
+      -0.13603223860263824
+    ],
+    [
+      "uses_http",
+      -0.10956041514873505
+    ],
+    [
+      "subdomain_count_approx",
+      -0.025446999818086624
+    ],
+    [
+      "hyphen_count_host",
+      -0.020951177924871445
+    ],
+    [
+      "has_suspicious_keyword",
+      -0.01867680810391903
+    ]
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "method": "SHAP TreeExplainer",
+  "sample_count": 1000,
+  "mean_absolute_contribution": {
+    "uses_https": 3.177598237991333,
+    "path_length": 2.775466203689575,
+    "url_length": 0.7037813663482666,
+    "special_char_count_url": 0.5004939436912537,
+    "digit_count_host": 0.37943804264068604,
+    "uses_http": 0.3275573253631592,
+    "hostname_label_count": 0.22057175636291504,
+    "hostname_length": 0.17187082767486572,
+    "has_suspicious_keyword": 0.04485887661576271,
+    "hyphen_count_host": 0.04299590736627579,
+    "subdomain_count_approx": 0.021434806287288666,
+    "path_segment_count": 0.011697128415107727,
+    "dot_count_host": 0.005110446829348803,
+    "has_ip_literal": 0.0,
+    "percent_escape_count": 0.0,
+    "malformed_percent_escape_count": 0.0,
+    "query_present": 0.0,
+    "query_length": 0.0,
+    "query_parameter_count": 0.0,
+    "fragment_present": 0.0,
+    "userinfo_present": 0.0,
+    "explicit_port_present": 0.0,
+    "nondefault_port_present": 0.0,
+    "idn_or_punycode_present": 0.0,
+    "shortener_host_flag": 0.0
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "dataset": "UCI PhiUSIIL Phishing URL (Website), ID 967",
+  "source": "https://archive.ics.uci.edu/dataset/967/phiusiil%2Bphishing%2Burl%2Bdataset",
+  "license": "CC BY 4.0; attribute Prasad and Chandra / UCI",
+  "dataset_sha256": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6",
+  "dataset_rows_after_deduplication": 235370,
+  "excluded_conflicting_url_strings": 0,
+  "class_counts": {
+    "legitimate": 134850,
+    "phishing": 100520
+  },
+  "grouping": "exact lowercased hostname; not full registrable-domain grouping",
+  "split_counts": {
+    "train": 150173,
+    "validation": 37683,
+    "test": 47514
+  },
+  "seed": 42,
+  "feature_schema": "url_features_v1; lexical URL string features only",
+  "model": {
+    "library": "xgboost",
+    "version": "3.4.1",
+    "n_estimators": 400,
+    "max_depth": 6
+  },
+  "positive_label": "phishing",
+  "validation": {
+    "threshold": 0.5,
+    "probability_calibrated": false,
+    "accuracy": 0.9950906244194995,
+    "precision_phishing": 0.9992491083161253,
+    "recall_phishing": 0.989282616776112,
+    "f1_phishing": 0.9942408865921614,
+    "roc_auc": 0.9976252090858526,
+    "pr_auc_average_precision": 0.9980568818776294,
+    "false_positive_rate": 0.0005570772016155239,
+    "false_negative_rate": 0.010717383223887994,
+    "confusion_matrix_labels": [
+      "legitimate",
+      "phishing"
+    ],
+    "confusion_matrix": [
+      [
+        21529,
+        12
+      ],
+      [
+        173,
+        15969
+      ]
+    ],
+    "support": {
+      "legitimate": 21541,
+      "phishing": 16142
+    }
+  },
+  "test": {
+    "threshold": 0.5,
+    "probability_calibrated": false,
+    "accuracy": 0.9960432714568338,
+    "precision_phishing": 0.9989678560896491,
+    "recall_phishing": 0.991850478235409,
+    "f1_phishing": 0.9953964444879769,
+    "roc_auc": 0.9979710170801901,
+    "pr_auc_average_precision": 0.9984489692541614,
+    "false_positive_rate": 0.0007771445488860928,
+    "false_negative_rate": 0.00814952176459106,
+    "confusion_matrix_labels": [
+      "legitimate",
+      "phishing"
+    ],
+    "confusion_matrix": [
+      [
+        27001,
+        21
+      ],
+      [
+        167,
+        20325
+      ]
+    ],
+    "support": {
+      "legitimate": 27022,
+      "phishing": 20492
+    }
+  },
+  "created_at_utc": "2026-12-06T12:08:02.160756+00:00",
+  "limitations": [
+    "Source labels/features were collected by the dataset authors; the held-out split is not a current temporal benchmark.",
+    "Only URL-string features are used; source page-derived features are deliberately excluded.",
+    "Probability scores are not calibrated.",
+    "Hostname grouping is not equivalent to registrable-domain grouping for all public suffixes."
+  ]
+}

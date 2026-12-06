@@ -1,0 +1,13 @@
+{
+  "model_version": "url-xgb-v2",
+  "threshold": 0.6424977779388428,
+  "probability_calibrated": false,
+  "selection": {
+    "selection_data": "validation only",
+    "target_max_false_positive_rate": 0.005,
+    "observed_validation_false_positive_rate": 0.004828002414001207,
+    "observed_validation_phishing_recall": 0.941519018708958,
+    "selected_threshold": 0.6424977779388428,
+    "probability_calibrated": false
+  }
+}
