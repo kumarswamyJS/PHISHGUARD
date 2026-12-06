@@ -14,7 +14,13 @@ python -m ml.train_url_model --input ml/data/raw/PhiUSIIL_Phishing_URL_Dataset.c
 
 Training writes a small XGBoost JSON model, a feature schema, metrics, and provenance under `ml/artifacts/url/`. No probabilities are described as calibrated. The test split groups URLs by exact hostname; this is a useful first defense against same-host leakage but is not full registrable-domain grouping for every public suffix. The final report must preserve this limitation.
 
-The v1 artifact was trained with XGBoost 3.4.1 in an Anaconda-backed Python 3.13.9 environment after the project venv's pandas native module was blocked by Windows Application Control. Stages 10–13 found poor cross-dataset transfer. Stage 14 trained isolated path-neutral and format-neutral feature ablations; none is promoted. Keep URL analysis experimental and do not present it as a reliable phishing verdict. See `documentation/stage-10-report.md` through `documentation/stage-14-report.md`.
+The v1 artifact was trained with XGBoost 3.4.1 in an Anaconda-backed Python 3.13.9 environment after the project venv's pandas native module was blocked by Windows Application Control. Stages 10–13 found poor cross-dataset transfer. Stage 14 trained isolated path-neutral and format-neutral feature ablations; Stage 16 evaluated those candidates on host-disjoint ISCX-URL2016 and PhishStorm corpora and found poor transfer/recall. None is promoted. Keep URL analysis experimental and do not present it as a reliable phishing verdict. See `documentation/stage-10-report.md` through `documentation/stage-16-report.md`.
+
+Reproduce the frozen Stage 16 transfer evaluation after downloading the CC BY 4.0 source bundle files into the ignored `ml/data/raw/stage16_phishvn_transfer/` directory:
+
+```powershell
+python -m ml.evaluate_url_stage16
+```
 
 ## Inference modules
 

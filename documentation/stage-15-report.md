@@ -1,6 +1,6 @@
 # Stage 15 report — free cloud deployment preparation
 
-**Status:** Deployment configuration prepared; cloud deployment still requires a Supabase project and a GitHub push.
+**Status:** Complete. The repo is pushed to GitHub and the Render service is live with Supabase PostgreSQL.
 
 ## Changes
 
@@ -16,10 +16,11 @@
 - `npm --prefix frontend run build` completed successfully (TypeScript and Vite; 1,592 modules bundled).
 - Git staging contains 87 project files. The staged file scan excluded `.env` files, local databases, raw datasets, `node_modules`, and generated frontend output.
 
-## Still required to deploy
+## Deployment follow-through
 
-1. Create a Supabase project and place its Session Pooler URI in Render as the secret `DATABASE_URL`.
-2. Push the prepared repository to `https://github.com/kumarswamyJS/PHISHGUARD.git` and connect Render to that repository.
-3. Test registration, login, URL analysis, and history against the live service.
+1. Pushed the repository to `https://github.com/kumarswamyJS/PHISHGUARD.git` on `main`.
+2. Connected Render to the repository and configured Supabase's Session Pooler URI as the secret `DATABASE_URL`.
+3. Resolved the startup connection issue; the latest logs confirm PostgreSQL connection and startup schema initialization succeeded.
+4. Render logs confirm a successful build, application startup, `GET /health` returning 200, and the homepage returning 200. Account registration, login, URL analysis, and history still need user-flow verification.
 
 This is a free-tier demo setup. Render sleeps when idle and has an ephemeral filesystem; Supabase free projects may pause after inactivity and have storage/availability limits. The current URL classifier has documented cross-dataset accuracy limits and must not be marketed as dependable production phishing protection. Password recovery email is not configured because Render's free instance cannot send using standard SMTP ports.
