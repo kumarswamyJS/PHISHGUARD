@@ -66,6 +66,8 @@ def _generate(prompt: str, image: bytes, mime_type: str) -> dict[str, Any]:
                 400: "gemini_bad_request", 401: "gemini_unauthorized", 403: "gemini_forbidden",
                 404: "gemini_model_not_found", 429: "gemini_quota_or_rate_limit",
             }
+            if exc.code in {500, 502, 503, 504}:
+                raise InferenceFailure("gemini_server_error", "Gemini returned a temporary server error.") from exc
             raise InferenceFailure(codes.get(exc.code, f"gemini_http_{exc.code}"), "Gemini rejected the image analysis request.") from exc
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             raise InferenceFailure("gemini_network_or_timeout", "Gemini image analysis is unavailable or timed out.") from exc

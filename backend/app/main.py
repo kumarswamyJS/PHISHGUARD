@@ -251,6 +251,8 @@ def _inference_unavailable(exc: Exception, operation: str) -> HTTPException:
         "groq_unauthorized": "Groq rejected the configured API key. Check the GROQ_API_KEY secret in Render.",
         "groq_billing_required": "Groq requires available credits or billing for this model.",
         "groq_model_forbidden": "This Groq account or API key does not have access to the selected model.",
+        "groq_model_blocked_org": "Groq organization settings block this model. In Groq Console, go to Settings → Organization → Limits and allow openai/gpt-oss-120b.",
+        "groq_model_blocked_project": "Groq project settings block this model. In Groq Console, open the API key's project, go to Settings → Projects → Limits, and allow openai/gpt-oss-120b.",
         "groq_model_not_found": "The configured Groq model is unavailable. Check GROQ_MODEL in Render.",
         "groq_quota_or_rate_limit": "The Groq quota or rate limit was reached. Check your Groq limits or try again later.",
         "groq_network_or_timeout": "Groq could not be reached in time. Please retry shortly.",
@@ -264,6 +266,7 @@ def _inference_unavailable(exc: Exception, operation: str) -> HTTPException:
         "gemini_model_not_found": "The configured Gemini model is unavailable. Check GEMINI_MODEL in Render.",
         "gemini_quota_or_rate_limit": "The Gemini free quota or rate limit was reached. Check your AI Studio limits or retry later.",
         "gemini_network_or_timeout": "Gemini could not be reached in time. Please retry shortly.",
+        "gemini_server_error": "Gemini is temporarily unavailable. Please retry shortly.",
     }
     detail = details.get(code, "The analysis model is unavailable. See the Render application logs for its diagnostic code.")
     return HTTPException(503, detail)

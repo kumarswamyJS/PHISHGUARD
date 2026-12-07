@@ -26,3 +26,5 @@ Analysis requires an authenticated session and CSRF token on state-changing requ
 ## Hosted inference configuration
 
 Set `GROQ_API_KEY` and `GEMINI_API_KEY` as server-side secrets. Optionally set `GROQ_MODEL`, `GEMINI_MODEL`, and provider timeout variables. Production startup requires the Groq key and `DATABASE_URL`; screenshot routes return a clear configuration message if the Gemini key is missing. Never put keys in frontend variables or source control. Provider free quotas can return HTTP 429 when exhausted; the app fails closed and returns an unavailable response. Gemini free-tier data-use terms apply to submitted screenshots.
+
+If Groq returns a model permission error (HTTP 403), check the model allowlists at both the Groq organization and the API key's project level. Allow `openai/gpt-oss-120b`; organization restrictions override project settings.

@@ -117,6 +117,18 @@ def _chat(prompt: str, image: bytes | None = None, image_mime: str | None = None
             if exc.code == 402:
                 raise InferenceFailure("groq_billing_required", "Groq requires available credits or billing for this model.") from exc
             if exc.code == 403:
+                # Groq can return a safe, machine-readable permission code for
+                # organization/project model allowlists. Keep provider detail
+                # out of logs and expose only this allowlisted category.
+                try:
+                    error_payload = json.loads(exc.read().decode("utf-8"))
+                    provider_code = error_payload.get("error", {}).get("code")
+                except (UnicodeDecodeError, json.JSONDecodeError, AttributeError):
+                    provider_code = None
+                if provider_code == "model_permission_blocked_org":
+                    raise InferenceFailure("groq_model_blocked_org", "The selected model is blocked by Groq organization permissions.") from exc
+                if provider_code == "model_permission_blocked_project":
+                    raise InferenceFailure("groq_model_blocked_project", "The selected model is blocked by Groq project permissions.") from exc
                 raise InferenceFailure("groq_model_forbidden", "The Groq account cannot access this model.") from exc
             if exc.code == 404:
                 raise InferenceFailure("groq_model_not_found", "The configured Groq model was not found.") from exc
