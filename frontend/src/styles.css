@@ -132,3 +132,5 @@ img { display: block; max-width: 100%; }
 @media (max-width: 420px) {
   .nav-actions .btn { padding: 9px 10px; font-size: 10px; }.brand { font-size: 14px; }.hero-actions { align-items: stretch; flex-direction: column; max-width: 240px; }.hero-art { margin: 0 -25px; transform: scale(.78); }.feature-strip { grid-template-columns: 1fr; }.feature-card { padding: 13px; }.quick-grid { grid-template-columns: 1fr; }.quick-card { min-height: 88px; }.quick-card small { font-size: 9px; }.landing-footer { align-items: flex-start; flex-direction: column; }.topbar-crumb b { font-size: 10px; }.topbar-actions .avatar { display: none; }
 }
+.pill-low { color: #16815f; background: #e6f5ef; }
+.result-low { color: #16815f; background: #e6f5ef; }

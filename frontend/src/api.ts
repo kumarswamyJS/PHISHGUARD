@@ -38,16 +38,16 @@ export type Analysis = {
   model_version?: string;
   model_id?: string;
   model_revision?: string;
-  phishing_score_uncalibrated?: number;
-  probability_calibrated?: boolean;
-  explanation_method?: string;
-  explanation_scale?: string;
-  feature_contributions?: { feature: string; contribution: number }[];
-  model_label?: string;
-  model_scores_uncalibrated?: Record<string, number>;
-  model_findings?: { label: string; notice: string };
-  rule_findings?: { tactic: string; phrase: string; source: string }[];
+  model_findings?: {
+    label: string;
+    notice: string;
+    summary?: string;
+    evidence?: string[];
+    recommended_action?: string;
+  };
   suspicious_link_strings?: string[];
+  extracted_text?: string;
+  decoded_qr_contents?: string[];
   notice?: string;
   created_at?: number;
 };

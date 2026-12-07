@@ -1,0 +1,4 @@
+# Local development API and image helpers. Inference is hosted by Groq.
+-r ../backend/requirements.txt
+Pillow>=10,<13
+opencv-python-headless>=4.10,<5

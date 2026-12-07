@@ -47,8 +47,8 @@ function Landing() {
       </div>
     </section>
     <section className="feature-strip" id="features">
-      <Feature icon={<LinkIcon />} title="URL analysis" text="Review URL features and their influence when the model is available." />
-      <Feature icon={<MessageCircle />} title="Message analysis" text="Look for possible fraud signals and separate rule findings." />
+      <Feature icon={<LinkIcon />} title="URL analysis" text="Review suspicious link signals without opening the link." />
+      <Feature icon={<MessageCircle />} title="Message analysis" text="Inspect email, SMS, and chat for scam signals." />
       <Feature icon={<FileImage />} title="Screenshot text" text="Extract text, review it, then choose whether to analyze it." />
       <Feature icon={<ShieldCheck />} title="Practical guidance" text="Get cautious next steps in plain language." />
     </section>
@@ -174,9 +174,9 @@ function AnalyzePage({ kind }: { kind: "url" | "message" | "screenshot" }) {
   const preview = useMemo(() => file ? URL.createObjectURL(file) : "", [file]);
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
   const page = {
-    url: { eyebrow: "URL INSPECTION", title: "Analyze a URL", text: "Review lexical URL signals without opening or fetching the submitted link." },
-    message: { eyebrow: "MESSAGE INSPECTION", title: "Analyze a message", text: "Check for possible fraud signals and separately identified rule-based warning signs." },
-    screenshot: { eyebrow: "SCREENSHOT INSPECTION", title: "Scan a screenshot", text: "Extract text first. Review or edit it before starting message analysis." }
+    url: { eyebrow: "URL INSPECTION", title: "Analyze a URL", text: "Inspect URL text for suspicious signals without opening or fetching the link." },
+    message: { eyebrow: "MESSAGE INSPECTION", title: "Analyze a message", text: "Check email, SMS, or chat text for possible phishing and scam signals." },
+    screenshot: { eyebrow: "SCREENSHOT INSPECTION", title: "Scan a screenshot", text: "Analyze visual signs, extract readable text, and decode QR contents for review. The image is sent to Groq for analysis." }
   }[kind];
   async function submit(event: FormEvent) {
     event.preventDefault(); setError(""); setResult(null); setBusy(true);
@@ -188,14 +188,14 @@ function AnalyzePage({ kind }: { kind: "url" | "message" | "screenshot" }) {
     } catch (e) { setError(e instanceof Error ? e.message : API_ERROR); }
     finally { setBusy(false); }
   }
-  async function extractText() {
+  async function scanScreenshot() {
     if (!file) return;
     setError(""); setOcrNotice(""); setOcrText(""); setBusy(true);
     const data = new FormData(); data.append("file", file);
     try {
-      const response = await api<{ extracted_text: string; status: string; notice: string }>("/api/v1/analyze/screenshot/ocr", { method: "POST", body: data });
-      setOcrText(response.extracted_text); setOcrNotice(response.notice);
-      if (!response.extracted_text) setError("No text was found. Try a clearer screenshot or enter the text yourself.");
+      const response = await api<Analysis>("/api/v1/analyze/screenshot/scan", { method: "POST", body: data });
+      setResult(response); setOcrText(response.extracted_text || "");
+      setOcrNotice(response.notice || "Review extracted text and decoded QR contents carefully.");
     } catch (e) { setError(e instanceof Error ? e.message : API_ERROR); }
     finally { setBusy(false); }
   }
@@ -217,8 +217,9 @@ function AnalyzePage({ kind }: { kind: "url" | "message" | "screenshot" }) {
           <label className="upload-box">{preview ? <img className="upload-preview" src={preview} alt="Selected screenshot preview" /> : <span className="upload-placeholder"><Upload size={25} /><b>Select a screenshot</b><small>PNG, JPG, WEBP · up to 8 MB</small></span>}
             <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => { setFile(e.target.files?.[0] ?? null); setOcrText(""); setResult(null); }} />
           </label>
-          <button className="btn btn-orange" disabled={!file || busy} onClick={extractText}>{busy ? <><LoaderCircle className="spin" size={17} /> Extracting…</> : <>Extract text <ArrowRight size={16} /></>}</button>
-          {ocrText && <form onSubmit={analyzeReviewedText} className="field-stack review-box"><div className="review-heading"><div><h3>Review extracted text</h3><p>Edit any OCR mistakes before analysis.</p></div><FileText size={19} /></div><textarea rows={8} value={ocrText} onChange={(e) => setOcrText(e.target.value)} maxLength={20000} required /><div className="form-footnote">{ocrNotice}</div><button className="btn btn-teal" disabled={busy || !ocrText.trim()}>{busy ? <><LoaderCircle className="spin" size={17} /> Analyzing…</> : <>Analyze reviewed text <ArrowRight size={16} /></>}</button></form>}
+          <button className="btn btn-orange" disabled={!file || busy} onClick={scanScreenshot}>{busy ? <><LoaderCircle className="spin" size={17} /> Scanning locally…</> : <>Scan screenshot <ArrowRight size={16} /></>}</button>
+          {result?.decoded_qr_contents?.length ? <div className="result-section"><h3>QR contents decoded locally</h3>{result.decoded_qr_contents.map((value, index) => <div className="warning-chip" key={index}><LinkIcon size={15} /><span>{value}</span></div>)}</div> : null}
+          {result && <form onSubmit={analyzeReviewedText} className="field-stack review-box"><div className="review-heading"><div><h3>Review extracted text</h3><p>Correct any recognition mistakes, then optionally analyze the corrected text.</p></div><FileText size={19} /></div><textarea rows={8} value={ocrText} onChange={(e) => setOcrText(e.target.value)} maxLength={20000} /><div className="form-footnote">{ocrNotice}</div><button className="btn btn-teal" disabled={busy || !ocrText.trim()}>{busy ? <><LoaderCircle className="spin" size={17} /> Analyzing…</> : <>Analyze corrected text <ArrowRight size={16} /></>}</button></form>}
         </div> : <form onSubmit={submit} className="field-stack">
           <label htmlFor="analysis-input">{kind === "url" ? "URL" : "Message text"}</label>
           {kind === "url" ? <input id="analysis-input" type="url" placeholder="https://example.com/path" value={input} onChange={(e) => setInput(e.target.value)} required maxLength={4096} /> : <textarea id="analysis-input" rows={10} placeholder="Paste the suspicious message here…" value={input} onChange={(e) => setInput(e.target.value)} required maxLength={20000} />}
@@ -237,13 +238,12 @@ function AnalyzePage({ kind }: { kind: "url" | "message" | "screenshot" }) {
 function ResultCard({ result }: { result: Analysis }) {
   const high = result.risk_level === "high";
   return <section className="panel result-card">
-    <div className="result-header"><span className={"result-status " + (high ? "result-high" : "result-review")}>{high ? <AlertTriangle /> : <ShieldCheck />}</span><div><span className="eyebrow dark-eyebrow">ANALYSIS RESULT</span><h2>{labelText(result.classification)}</h2><p>{labelText(result.risk_level)} indication</p></div></div>
-    {typeof result.phishing_score_uncalibrated === "number" && <div className="score-note"><b>{Math.round(result.phishing_score_uncalibrated * 100)}%</b><span>Model score · uncalibrated<br />Not a probability guarantee</span></div>}
+    <div className="result-header"><span className={"result-status " + (high ? "result-high" : result.risk_level === "low" ? "result-low" : "result-review")}>{high ? <AlertTriangle /> : <ShieldCheck />}</span><div><span className="eyebrow dark-eyebrow">ANALYSIS RESULT</span><h2>{labelText(result.classification)}</h2><p>{labelText(result.risk_level)} indication</p></div></div>
     {result.notice && <Notice kind="info">{result.notice}</Notice>}
     {result.model_findings?.notice && <p className="form-footnote">{result.model_findings.notice}</p>}
-    {!!result.feature_contributions?.length && <div className="result-section"><h3>Features influencing the URL model</h3><p className="form-footnote">{result.explanation_scale}</p><div className="contribution-list">{result.feature_contributions.map((item) => <div key={item.feature} className="contribution"><span>{labelText(item.feature)}</span><b className={item.contribution >= 0 ? "contribution-up" : "contribution-down"}>{item.contribution >= 0 ? "+" : ""}{item.contribution.toFixed(3)}</b></div>)}</div></div>}
-    {!!result.rule_findings?.length && <div className="result-section"><h3>Rule-based warning signs</h3>{result.rule_findings.map((item, index) => <div className="warning-chip" key={item.tactic + index}><AlertTriangle size={15} /><span><b>{labelText(item.tactic)}</b> · “{item.phrase}”</span></div>)}</div>}
-    {!!result.model_scores_uncalibrated && <div className="result-section"><h3>Model labels</h3><div className="score-list">{Object.entries(result.model_scores_uncalibrated).map(([key, value]) => <span key={key}>{labelText(key)} <b>{(value * 100).toFixed(1)}%</b></span>)}</div><p className="form-footnote">Scores are not calibrated confidence values.</p></div>}
+    {result.model_findings?.summary && <p>{result.model_findings.summary}</p>}
+    {!!result.model_findings?.evidence?.length && <div className="result-section"><h3>Evidence observed</h3>{result.model_findings.evidence.map((item, index) => <div className="warning-chip" key={index}><AlertTriangle size={15} /><span>{item}</span></div>)}</div>}
+    {result.model_findings?.recommended_action && <div className="recommendation"><ShieldCheck size={18} /><span>{result.model_findings.recommended_action}</span></div>}
     <div className="recommendation"><ShieldCheck size={18} /><span>When a message asks for money, credentials, or urgent action, verify it through a known official channel.</span></div>
   </section>;
 }
@@ -259,10 +259,10 @@ function HistoryPage() {
     catch (e) { setError(e instanceof Error ? e.message : "Could not delete this summary."); }
   }
   return <>
-    <PageHeading eyebrow="YOUR RECORDS" title="Analysis history" text="Only result summaries are saved. Submitted content and screenshots are not stored here." />
+    <PageHeading eyebrow="YOUR RECORDS" title="Analysis history" text="Only result summaries are saved here. Scan content is sent to Groq for analysis but is not stored in PHISHGUARD history." />
     {error && <Notice kind="warning">{error}</Notice>}
     <section className="panel history-panel">{loading ? <p className="muted">Loading saved summaries…</p> : rows.length === 0 ? <EmptyState icon={<Clock3 />} title="No saved analyses" text="When an available model returns a real result, its summary will appear here." /> :
-      <div className="table-wrap"><table><thead><tr><th>When</th><th>Type</th><th>Result</th><th>Risk indication</th><th></th></tr></thead><tbody>{rows.map((row) => <tr key={row.id}><td>{new Date(row.created_at * 1000).toLocaleString()}</td><td>{labelText(row.analysis_type)}</td><td>{labelText(row.classification)}</td><td><span className={"pill " + (row.risk_level === "high" ? "pill-high" : "pill-review")}>{labelText(row.risk_level)}</span></td><td><button className="text-button danger-text" onClick={() => remove(row.id)}>Delete</button></td></tr>)}</tbody></table></div>}
+      <div className="table-wrap"><table><thead><tr><th>When</th><th>Type</th><th>Result</th><th>Risk indication</th><th></th></tr></thead><tbody>{rows.map((row) => <tr key={row.id}><td>{new Date(row.created_at * 1000).toLocaleString()}</td><td>{labelText(row.analysis_type)}</td><td>{labelText(row.classification)}</td><td><span className={"pill " + (row.risk_level === "high" ? "pill-high" : row.risk_level === "low" ? "pill-low" : "pill-review")}>{labelText(row.risk_level)}</span></td><td><button className="text-button danger-text" onClick={() => remove(row.id)}>Delete</button></td></tr>)}</tbody></table></div>}
     </section>
   </>;
 }
@@ -327,7 +327,7 @@ function EmptyState({ icon, title, text }: { icon: ReactNode; title: string; tex
 }
 function HistoryRow({ item }: { item: HistoryItem }) {
   const Icon = item.analysis_type === "url" ? LinkIcon : item.analysis_type === "message" ? MessageCircle : FileImage;
-  return <div className="history-row"><span className="history-type-icon"><Icon size={16} /></span><span className="history-row-main"><b>{labelText(item.classification)}</b><small>{labelText(item.analysis_type)} · {new Date(item.created_at * 1000).toLocaleString()}</small></span><span className={"pill " + (item.risk_level === "high" ? "pill-high" : "pill-review")}>{labelText(item.risk_level)}</span></div>;
+  return <div className="history-row"><span className="history-type-icon"><Icon size={16} /></span><span className="history-row-main"><b>{labelText(item.classification)}</b><small>{labelText(item.analysis_type)} · {new Date(item.created_at * 1000).toLocaleString()}</small></span><span className={"pill " + (item.risk_level === "high" ? "pill-high" : item.risk_level === "low" ? "pill-low" : "pill-review")}>{labelText(item.risk_level)}</span></div>;
 }
 function labelText(value: string): string {
   return value.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());

@@ -206,21 +206,17 @@ def _persist_analysis(user_id: str, analysis_type: str, result: dict) -> dict:
     response_result = dict(result)
     response_result["type"] = analysis_type
     classification = result["classification"]
-    if analysis_type == "url":
-        risk = "high" if classification == "potentially_phishing" else "needs_review"
-        summary = {
-            "top_features": [item["feature"] for item in result.get("feature_contributions", [])[:5]],
-            "explanation_method": result.get("explanation_method"),
-        }
-        model_version = result["model_version"]
-    else:
-        label = result.get("model_label", "")
-        risk = "high" if label == "fraud" else "needs_review"
-        summary = {
-            "tactics_detected": sorted({item["tactic"] for item in result.get("rule_findings", [])}),
-            "model_findings": result.get("model_findings", {}),
-        }
-        model_version = result.get("model_id", "unknown") + "@" + result.get("model_revision", "unknown")
+    risk = result.get("risk_level", "needs_review")
+    if risk not in {"high", "needs_review", "low"}:
+        risk = "needs_review"
+    findings = result.get("model_findings", {})
+    # Persist categories/counts only. Model evidence may quote private user content.
+    summary = {
+        "finding_count": len(findings.get("evidence", [])) if isinstance(findings, dict) else 0,
+        "has_decoded_qr": bool(result.get("decoded_qr_contents")),
+        "model_id": result.get("model_id", "unknown"),
+    }
+    model_version = result.get("model_id", "unknown") + "@" + result.get("model_revision", "unknown")
     record_id, created = str(uuid.uuid4()), now()
     with connection() as db:
         db.execute(
@@ -279,13 +275,46 @@ async def analyze_screenshot_ocr(
             temp_path = Path(temp.name)
         from ml.screenshot_ocr import extract_screenshot_text
         result = await run_in_threadpool(extract_screenshot_text, temp_path)
-        # OCR text is returned for user review; neither image nor extracted text is persisted.
+        # OCR text/QR payloads are returned for review and never persisted.
         return result
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
     except Exception as exc:
         log.error("Screenshot OCR unavailable (%s).", type(exc).__name__)
-        raise HTTPException(503, "Screenshot text extraction is unavailable. Try again after OCR setup is complete.") from None
+        raise HTTPException(503, "Screenshot text extraction is unavailable. Check the Groq key, model access, and service limits.") from None
+    finally:
+        if temp_path is not None:
+            temp_path.unlink(missing_ok=True)
+
+
+@app.post("/api/v1/analyze/screenshot/scan")
+async def analyze_screenshot_image(
+    request: Request,
+    file: UploadFile = File(...),
+    session: sqlite3.Row = Depends(current_session),
+) -> dict:
+    """Analyze screenshot pixels and extract text with local Qwen3-VL."""
+    _limit(request, "analyze-screenshot-scan", 10)
+    suffix = Path(file.filename or "").suffix.lower()
+    if suffix not in {".png", ".jpg", ".jpeg", ".webp"}:
+        raise HTTPException(415, "Upload a PNG, JPEG, or WEBP screenshot.")
+    contents = await file.read(8 * 1024 * 1024 + 1)
+    await file.close()
+    if not contents or len(contents) > 8 * 1024 * 1024:
+        raise HTTPException(413, "Screenshot must be smaller than 8 MB.")
+    temp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(prefix="phishguard-", suffix=suffix, delete=False) as temp:
+            temp.write(contents)
+            temp_path = Path(temp.name)
+        from ml.qwen3_vl_inference import analyze_screenshot
+        result = await run_in_threadpool(analyze_screenshot, temp_path)
+        return _persist_analysis(session["user_id"], "screenshot", result)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    except Exception as exc:
+        log.error("Screenshot analysis unavailable (%s).", type(exc).__name__)
+        raise HTTPException(503, "Screenshot analysis is unavailable. Check the Groq key, model access, and service limits.") from None
     finally:
         if temp_path is not None:
             temp_path.unlink(missing_ok=True)

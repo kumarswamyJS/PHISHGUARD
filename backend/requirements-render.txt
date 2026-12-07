@@ -1,9 +1,2 @@
-# Lean runtime for Render's free instance: URL classification only.
-# Message and screenshot models remain disabled until their large runtimes are
-# separately evaluated against Render's memory and cold-start limits.
+# Lean Render runtime: hosted Groq inference; OpenCV QR decoding remains local.
 -r requirements.txt
-numpy>=1.26,<3
-pandas>=2.2,<3
-scikit-learn>=1.5,<2
-xgboost>=2.1,<4
-shap>=0.46,<1

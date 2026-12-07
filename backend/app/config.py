@@ -18,6 +18,7 @@ def _bool(name: str, default: bool) -> bool:
 class Settings:
     env: str = os.getenv("APP_ENV", "development")
     database_url: str = os.getenv("DATABASE_URL", "")
+    groq_api_key: str = os.getenv("GROQ_API_KEY", "")
     database_path: Path = Path(os.getenv("DATABASE_PATH", "backend/phishguard.sqlite3"))
     cookie_secure: bool = _bool("SESSION_COOKIE_SECURE", True)
     session_ttl_hours: int = int(os.getenv("SESSION_TTL_HOURS", "12"))
@@ -44,3 +45,5 @@ def validate_settings() -> None:
         raise RuntimeError("Production requires HTTPS origin and Secure session cookies.")
     if settings.env.lower() == "production" and not settings.database_url:
         raise RuntimeError("Production requires DATABASE_URL so persistent PostgreSQL is used.")
+    if settings.env.lower() == "production" and not settings.groq_api_key.strip():
+        raise RuntimeError("Production requires GROQ_API_KEY for hosted analysis inference.")

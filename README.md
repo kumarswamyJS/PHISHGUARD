@@ -1,22 +1,48 @@
 # PHISHGUARD
 
-PHISHGUARD is a phishing awareness web app with accounts, URL analysis, and a private analysis history. The current URL analysis route runs the included XGBoost model. Message and screenshot model analysis remain unavailable until their model runtimes are ready; these routes do not return fabricated predictions.
+PHISHGUARD is a phishing-awareness website with URL, email/SMS/chat, screenshot, OCR, and QR analysis. FastAPI calls Groq-hosted Qwen3.8-27B for text and image analysis. OpenCV decodes screenshot QR payloads in the backend. Supabase PostgreSQL stores accounts and compact scan history.
 
-## Local development
+## Run locally
 
-- Backend: `python -m pip install -r backend/requirements-render.txt` then `uvicorn backend.app.main:app --reload`
-- Frontend: `cd frontend`, `npm ci`, `npm run dev`
-- Local development uses SQLite unless `DATABASE_URL` is set.
+Requirements: Python 3.11 or 3.12, Node.js, and a Groq API key with access to the selected model.
 
-## Free Render + Supabase setup
+1. Install the Python app dependencies:
 
-1. Create a Supabase project and copy its **Session pooler** PostgreSQL connection URI. Use the pooler URI because Render's free instances may not have IPv6 connectivity to Supabase's direct database endpoint. Keep the URI private.
-2. Push this repository to GitHub, then create a Render Blueprint from the repository. `render.yaml` builds the Vite frontend and FastAPI backend as one service.
-3. In Render, set the service's secret `DATABASE_URL` to the Supabase connection URI. The app requires SSL and creates its tables at startup.
-4. After the first deploy, open the Render service URL and register an account. Use that same site for testing.
+       python -m venv .venv
+       .venv/Scripts/Activate.ps1
+       python -m pip install -r ml/requirements-local.txt
 
-The free Render service sleeps when idle and has an ephemeral filesystem. Supabase is therefore the persistent database; uploaded screenshots are not retained. Free tier availability and quotas can change. Password reset email is not enabled for Render because its free instances cannot use ordinary SMTP ports; use an account password you can retain while testing.
+2. Copy `backend/.env.example` to `backend/.env`. Set `GROQ_API_KEY` from your Groq console. Set `DATABASE_URL` to the Supabase Session pooler URI for cloud data; leave it blank to use local SQLite. Keep both values private.
 
-## Notes on model support
+3. Start the API:
 
-Only URL model inference is included in the lean Render dependency set. URL model evaluation reports in `ml/artifacts/url/` should be reviewed before presenting this as a production security product. A model score is advisory and can be wrong. Message and screenshot analysis are not represented as working features yet.
+       uvicorn backend.app.main:app --reload
+
+4. In another terminal, start the website:
+
+       cd frontend
+       npm install
+       npm run dev
+
+   Open `http://localhost:5173` and register an account.
+
+## Deploy on Render
+
+The repository includes a Render Blueprint. Connect the repository in Render, then provide these secrets in the service environment:
+
+- `GROQ_API_KEY`: create a key in the Groq console; keep it server-side and never put it in frontend code or GitHub.
+- `DATABASE_URL`: Supabase PostgreSQL Session pooler connection string.
+
+The blueprint selects `qwen/qwen3.8-27b`. Hosted-model free quotas can change or be exhausted; check your Groq account limits and pricing before relying on it for ongoing public traffic.
+
+## Analysis and privacy behavior
+
+- URL analysis sends only the validated URL string to Qwen. PHISHGUARD does not fetch, open, or follow it.
+- Message and screenshot inputs are sent to Groq for inference. Qwen returns categorical results and evidence, not a calibrated probability.
+- Screenshot OCR is model-generated and should be checked. OpenCV decodes QR contents separately; links are never opened automatically.
+- PHISHGUARD history stores only classification, risk label, model ID, and coarse evidence counts. It does not store submitted URLs/messages, OCR text, QR contents, or screenshot files.
+- Groq says inference inputs are not retained by default, with limited reliability/abuse logging exceptions; configure Groq data controls if needed and disclose hosted processing to users.
+
+## Model prompts
+
+Separate prompts for URL, message, screenshot, and OCR analysis are documented in [model-prompts.md](documentation/model-prompts.md) and implemented in [qwen3_vl_inference.py](ml/qwen3_vl_inference.py).
