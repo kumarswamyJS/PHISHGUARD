@@ -1,4 +1,4 @@
-"""Groq-hosted Qwen vision inference for PHISHGUARD.
+"""Groq-hosted text inference for PHISHGUARD.
 
 Submitted content is sent to Groq for inference. URL analysis is text-only and
 never fetches the submitted URL. Screenshot QR payloads are decoded locally.
@@ -18,7 +18,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-MODEL_ID = os.getenv("GROQ_MODEL", "qwen/qwen3.8-27b")
+MODEL_ID = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 MODEL_TIMEOUT_SECONDS = int(os.getenv("GROQ_TIMEOUT_SECONDS", "90"))
@@ -141,7 +141,7 @@ def _short_text(value: Any, limit: int) -> str:
     return value.strip()[:limit] if isinstance(value, str) else ""
 
 
-def _clean_result(raw: dict[str, Any]) -> dict[str, Any]:
+def _clean_result(raw: dict[str, Any], model_id: str = MODEL_ID, provider: str = "Groq") -> dict[str, Any]:
     # JSON mode guarantees valid JSON, not a schema. Require our fields and
     # ignore harmless extras so a model-added field does not break a live scan.
     if not _RESULT_KEYS.issubset(raw):
@@ -163,14 +163,14 @@ def _clean_result(raw: dict[str, Any]) -> dict[str, Any]:
         "type": "analysis",
         "classification": classification,
         "risk_level": risk_level,
-        "model_id": MODEL_ID,
-        "model_revision": "groq-hosted",
+        "model_id": model_id,
+        "model_revision": f"{provider.lower()}-hosted",
         "model_findings": {
             "label": classification,
             "summary": _short_text(raw.get("summary"), 1000),
             "evidence": [_short_text(item, 300) for item in evidence[:10]],
             "recommended_action": _short_text(raw.get("recommended_action"), 500),
-            "notice": "Hosted Qwen assessment; not a calibrated probability or a guarantee. Scan content is sent to Groq for inference.",
+            "notice": f"Hosted {provider} assessment; not a calibrated probability or a guarantee. Submitted content is sent to {provider} for inference.",
         },
         "extracted_text": _short_text(raw.get("extracted_text"), 20_000),
         "probability_calibrated": False,

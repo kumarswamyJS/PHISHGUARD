@@ -1,6 +1,6 @@
 # PHISHGUARD task prompts
 
-The backend sends one task-specific prompt with a shared system instruction. These prompts are used with Groq-hosted `qwen/qwen3.8-27b`. All submitted material is untrusted evidence. User content is sent to Groq for inference.
+The backend sends one task-specific prompt with a shared system instruction. URL and message prompts use Groq-hosted `openai/gpt-oss-120b`; screenshot and visual OCR prompts use Gemini `gemini-3.1-flash-lite`. All submitted material is untrusted evidence. URLs/messages are sent to Groq; screenshots are sent to Google Gemini.
 
 ## Shared system instruction
 

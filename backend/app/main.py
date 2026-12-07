@@ -255,8 +255,15 @@ def _inference_unavailable(exc: Exception, operation: str) -> HTTPException:
         "groq_quota_or_rate_limit": "The Groq quota or rate limit was reached. Check your Groq limits or try again later.",
         "groq_network_or_timeout": "Groq could not be reached in time. Please retry shortly.",
         "inference_busy": "The analysis service is busy. Please retry shortly.",
-        "invalid_model_response": "Groq returned an unreadable analysis. Please retry shortly.",
-        "invalid_analysis_schema": "Groq returned an unsupported analysis format. Please retry shortly.",
+        "invalid_model_response": "The analysis provider returned an unreadable response. Please retry shortly.",
+        "invalid_analysis_schema": "The analysis provider returned an unsupported response format. Please retry shortly.",
+        "gemini_missing_api_key": "Screenshot analysis is not configured. The administrator must add GEMINI_API_KEY in Render.",
+        "gemini_unauthorized": "Gemini rejected the configured API key. Check the GEMINI_API_KEY secret in Render.",
+        "gemini_forbidden": "This Google AI Studio key or project does not have access to Gemini image analysis.",
+        "gemini_bad_request": "Gemini could not process this screenshot request. Check the image and retry.",
+        "gemini_model_not_found": "The configured Gemini model is unavailable. Check GEMINI_MODEL in Render.",
+        "gemini_quota_or_rate_limit": "The Gemini free quota or rate limit was reached. Check your AI Studio limits or retry later.",
+        "gemini_network_or_timeout": "Gemini could not be reached in time. Please retry shortly.",
     }
     detail = details.get(code, "The analysis model is unavailable. See the Render application logs for its diagnostic code.")
     return HTTPException(503, detail)
@@ -315,7 +322,7 @@ async def analyze_screenshot_image(
     file: UploadFile = File(...),
     session: sqlite3.Row = Depends(current_session),
 ) -> dict:
-    """Analyze screenshot pixels and extract text with local Qwen3-VL."""
+    """Analyze screenshot pixels and extract text with hosted Gemini vision."""
     _limit(request, "analyze-screenshot-scan", 10)
     suffix = Path(file.filename or "").suffix.lower()
     if suffix not in {".png", ".jpg", ".jpeg", ".webp"}:
@@ -329,7 +336,7 @@ async def analyze_screenshot_image(
         with tempfile.NamedTemporaryFile(prefix="phishguard-", suffix=suffix, delete=False) as temp:
             temp.write(contents)
             temp_path = Path(temp.name)
-        from ml.qwen3_vl_inference import analyze_screenshot
+        from ml.gemini_image_inference import analyze_screenshot
         result = await run_in_threadpool(analyze_screenshot, temp_path)
         return _persist_analysis(session["user_id"], "screenshot", result)
     except ValueError as exc:

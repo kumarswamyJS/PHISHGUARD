@@ -1,6 +1,6 @@
 # PHISHGUARD backend
 
-FastAPI provides authentication, password recovery, analysis routes, and per-user history. URL, message, and screenshot inference calls Groq's hosted `qwen/qwen3.8-27b` model. Screenshot QR contents are decoded by OpenCV in the API service. PostgreSQL is used when `DATABASE_URL` is set; otherwise development uses SQLite.
+FastAPI provides authentication, password recovery, analysis routes, and per-user history. URL and message analysis use Groq's hosted `openai/gpt-oss-120b`; screenshot analysis and visual OCR use Gemini (`gemini-3.1-flash-lite`). Screenshot QR contents are decoded by OpenCV in the API service. PostgreSQL is used when `DATABASE_URL` is set; otherwise development uses SQLite.
 
 ## Local setup
 
@@ -10,14 +10,14 @@ From the repository root:
     Copy-Item backend/.env.example backend/.env
     uvicorn backend.app.main:app --reload
 
-Set `GROQ_API_KEY` in `backend/.env`. Add the Supabase Session pooler URI as `DATABASE_URL` for cloud PostgreSQL. Local HTTP uses `SESSION_COOKIE_SECURE=false`; use HTTPS and secure cookies for hosted production.
+Set `GROQ_API_KEY` and `GEMINI_API_KEY` in `backend/.env`. Add the Supabase Session pooler URI as `DATABASE_URL` for cloud PostgreSQL. Local HTTP uses `SESSION_COOKIE_SECURE=false`; use HTTPS and secure cookies for hosted production.
 
 ## Analysis routes
 
 - `POST /api/v1/analyze/url`: validates and analyzes the URL string only. It never fetches or follows it.
 - `POST /api/v1/analyze/message`: analyzes email/SMS/chat text.
-- `POST /api/v1/analyze/screenshot/scan`: sends a bounded image to Groq, extracts visible text, and decodes QR payloads locally.
-- `POST /api/v1/analyze/screenshot/ocr`: extracts image text and decodes QR payloads for review.
+- `POST /api/v1/analyze/screenshot/scan`: sends a bounded image to Gemini, extracts visible text, and decodes QR payloads locally.
+- `POST /api/v1/analyze/screenshot/ocr`: sends the image to Gemini for OCR and decodes QR payloads locally.
 - `POST /api/v1/analyze/screenshot`: analyzes corrected screenshot text as a message.
 - `GET /api/v1/history`, `DELETE /api/v1/history/{analysis_id}`.
 
@@ -25,4 +25,4 @@ Analysis requires an authenticated session and CSRF token on state-changing requ
 
 ## Hosted inference configuration
 
-Set `GROQ_API_KEY` as a server-side secret and optionally set `GROQ_MODEL` or `GROQ_TIMEOUT_SECONDS`. Production startup fails if the Groq key or `DATABASE_URL` is missing. Never put the key in frontend variables, source control, or a user-visible response. Groq free quotas can return HTTP 429 when exhausted; the app fails closed and returns an unavailable response.
+Set `GROQ_API_KEY` and `GEMINI_API_KEY` as server-side secrets. Optionally set `GROQ_MODEL`, `GEMINI_MODEL`, and provider timeout variables. Production startup requires the Groq key and `DATABASE_URL`; screenshot routes return a clear configuration message if the Gemini key is missing. Never put keys in frontend variables or source control. Provider free quotas can return HTTP 429 when exhausted; the app fails closed and returns an unavailable response. Gemini free-tier data-use terms apply to submitted screenshots.

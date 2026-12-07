@@ -176,7 +176,7 @@ function AnalyzePage({ kind }: { kind: "url" | "message" | "screenshot" }) {
   const page = {
     url: { eyebrow: "URL INSPECTION", title: "Analyze a URL", text: "Inspect URL text for suspicious signals without opening or fetching the link." },
     message: { eyebrow: "MESSAGE INSPECTION", title: "Analyze a message", text: "Check email, SMS, or chat text for possible phishing and scam signals." },
-    screenshot: { eyebrow: "SCREENSHOT INSPECTION", title: "Scan a screenshot", text: "Analyze visual signs, extract readable text, and decode QR contents for review. The image is sent to Groq for analysis." }
+    screenshot: { eyebrow: "SCREENSHOT INSPECTION", title: "Scan a screenshot", text: "Analyze visual signs and extract readable text with Gemini. QR contents are decoded locally; the image is sent to Google for analysis." }
   }[kind];
   async function submit(event: FormEvent) {
     event.preventDefault(); setError(""); setResult(null); setBusy(true);
@@ -217,7 +217,7 @@ function AnalyzePage({ kind }: { kind: "url" | "message" | "screenshot" }) {
           <label className="upload-box">{preview ? <img className="upload-preview" src={preview} alt="Selected screenshot preview" /> : <span className="upload-placeholder"><Upload size={25} /><b>Select a screenshot</b><small>PNG, JPG, WEBP · up to 8 MB</small></span>}
             <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => { setFile(e.target.files?.[0] ?? null); setOcrText(""); setResult(null); }} />
           </label>
-          <button className="btn btn-orange" disabled={!file || busy} onClick={scanScreenshot}>{busy ? <><LoaderCircle className="spin" size={17} /> Scanning locally…</> : <>Scan screenshot <ArrowRight size={16} /></>}</button>
+          <button className="btn btn-orange" disabled={!file || busy} onClick={scanScreenshot}>{busy ? <><LoaderCircle className="spin" size={17} /> Analyzing with Gemini…</> : <>Scan screenshot <ArrowRight size={16} /></>}</button>
           {result?.decoded_qr_contents?.length ? <div className="result-section"><h3>QR contents decoded locally</h3>{result.decoded_qr_contents.map((value, index) => <div className="warning-chip" key={index}><LinkIcon size={15} /><span>{value}</span></div>)}</div> : null}
           {result && <form onSubmit={analyzeReviewedText} className="field-stack review-box"><div className="review-heading"><div><h3>Review extracted text</h3><p>Correct any recognition mistakes, then optionally analyze the corrected text.</p></div><FileText size={19} /></div><textarea rows={8} value={ocrText} onChange={(e) => setOcrText(e.target.value)} maxLength={20000} /><div className="form-footnote">{ocrNotice}</div><button className="btn btn-teal" disabled={busy || !ocrText.trim()}>{busy ? <><LoaderCircle className="spin" size={17} /> Analyzing…</> : <>Analyze corrected text <ArrowRight size={16} /></>}</button></form>}
         </div> : <form onSubmit={submit} className="field-stack">
@@ -259,7 +259,7 @@ function HistoryPage() {
     catch (e) { setError(e instanceof Error ? e.message : "Could not delete this summary."); }
   }
   return <>
-    <PageHeading eyebrow="YOUR RECORDS" title="Analysis history" text="Only result summaries are saved here. Scan content is sent to Groq for analysis but is not stored in PHISHGUARD history." />
+    <PageHeading eyebrow="YOUR RECORDS" title="Analysis history" text="Only result summaries are saved here. URL and message text is sent to Groq; screenshots are sent to Gemini. Submitted content is not stored in PHISHGUARD history." />
     {error && <Notice kind="warning">{error}</Notice>}
     <section className="panel history-panel">{loading ? <p className="muted">Loading saved summaries…</p> : rows.length === 0 ? <EmptyState icon={<Clock3 />} title="No saved analyses" text="When an available model returns a real result, its summary will appear here." /> :
       <div className="table-wrap"><table><thead><tr><th>When</th><th>Type</th><th>Result</th><th>Risk indication</th><th></th></tr></thead><tbody>{rows.map((row) => <tr key={row.id}><td>{new Date(row.created_at * 1000).toLocaleString()}</td><td>{labelText(row.analysis_type)}</td><td>{labelText(row.classification)}</td><td><span className={"pill " + (row.risk_level === "high" ? "pill-high" : row.risk_level === "low" ? "pill-low" : "pill-review")}>{labelText(row.risk_level)}</span></td><td><button className="text-button danger-text" onClick={() => remove(row.id)}>Delete</button></td></tr>)}</tbody></table></div>}

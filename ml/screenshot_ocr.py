@@ -1,4 +1,4 @@
-"""Local image validation and QR decoding, with OCR delegated to Qwen3-VL."""
+"""Local image validation and QR decoding, with OCR delegated to Gemini."""
 
 from __future__ import annotations
 
@@ -62,5 +62,5 @@ def decode_qr_codes(path: str | Path) -> list[str]:
 def extract_screenshot_text(path: str | Path) -> dict:
     image_path = Path(path)
     _validate_image(image_path)
-    from ml.qwen3_vl_inference import extract_image_text
+    from ml.gemini_image_inference import extract_image_text
     return extract_image_text(image_path)
