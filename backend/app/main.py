@@ -234,9 +234,32 @@ def _run_model(callable_, *args):
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
     except Exception as exc:
-        # Do not log request text, URLs, image bytes, or exception messages that may echo input.
-        log.error("Analysis unavailable (%s).", type(exc).__name__)
-        raise HTTPException(503, "The analysis model is unavailable. Try again after model setup is complete.") from None
+        raise _inference_unavailable(exc, "Analysis") from None
+
+
+def _inference_unavailable(exc: Exception, operation: str) -> HTTPException:
+    # Only log our allowlisted diagnostic code. Provider bodies, credentials,
+    # submitted URLs/messages, and image bytes must never reach application logs.
+    code = getattr(exc, "diagnostic_code", None)
+    if isinstance(code, str) and code.replace("_", "").replace("-", "").isalnum():
+        log.error("%s unavailable (diagnostic_code=%s).", operation, code)
+    else:
+        log.error("%s unavailable (%s).", operation, type(exc).__name__)
+
+    details = {
+        "missing_api_key": "The analysis service is not configured. Contact the site administrator.",
+        "groq_unauthorized": "Groq rejected the configured API key. Check the GROQ_API_KEY secret in Render.",
+        "groq_billing_required": "Groq requires available credits or billing for this model.",
+        "groq_model_forbidden": "This Groq account or API key does not have access to the selected model.",
+        "groq_model_not_found": "The configured Groq model is unavailable. Check GROQ_MODEL in Render.",
+        "groq_quota_or_rate_limit": "The Groq quota or rate limit was reached. Check your Groq limits or try again later.",
+        "groq_network_or_timeout": "Groq could not be reached in time. Please retry shortly.",
+        "inference_busy": "The analysis service is busy. Please retry shortly.",
+        "invalid_model_response": "Groq returned an unreadable analysis. Please retry shortly.",
+        "invalid_analysis_schema": "Groq returned an unsupported analysis format. Please retry shortly.",
+    }
+    detail = details.get(code, "The analysis model is unavailable. See the Render application logs for its diagnostic code.")
+    return HTTPException(503, detail)
 
 
 @app.post("/api/v1/analyze/url")
@@ -280,8 +303,7 @@ async def analyze_screenshot_ocr(
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
     except Exception as exc:
-        log.error("Screenshot OCR unavailable (%s).", type(exc).__name__)
-        raise HTTPException(503, "Screenshot text extraction is unavailable. Check the Groq key, model access, and service limits.") from None
+        raise _inference_unavailable(exc, "Screenshot OCR") from None
     finally:
         if temp_path is not None:
             temp_path.unlink(missing_ok=True)
@@ -313,8 +335,7 @@ async def analyze_screenshot_image(
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
     except Exception as exc:
-        log.error("Screenshot analysis unavailable (%s).", type(exc).__name__)
-        raise HTTPException(503, "Screenshot analysis is unavailable. Check the Groq key, model access, and service limits.") from None
+        raise _inference_unavailable(exc, "Screenshot analysis") from None
     finally:
         if temp_path is not None:
             temp_path.unlink(missing_ok=True)
